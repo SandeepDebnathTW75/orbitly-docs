@@ -58,6 +58,18 @@ curl -X POST "https://api.orbitly.example/v2/devices/dev_7Hq2/calibration" \
 Reference values are in millidegrees Celsius. For example, 2000 means 2.000 °C.
 :::
 
+## Verify the result
+
+1. Read the sensor at a known reference temperature.
+2. Compare the reading with the reference thermometer.
+3. Confirm that the difference is less than 0.1 °C (100 millidegrees).
+
+To check the stored offset from code, call `orb_sensor_get_cal()` and read the `offset` field.
+
+## Reset calibration
+
+To return a sensor to factory values, call `orb_sensor_reset_cal()`.
+
 ## Return codes
 
 | Return code | Meaning | What to do |
