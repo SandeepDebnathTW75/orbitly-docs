@@ -1,0 +1,7 @@
+# Who reviews what. Replace these with real GitHub users or teams in your own repository.
+# In this sample, the repository owner reviews everything.
+*                    @SandeepDebnathTW75
+# Example for a team setup:
+# docs/api/**  openapi/**   @your-org/api-eng
+# sdk/include/**            @your-org/sdk-eng
+# .github/workflows/**      @your-org/devops

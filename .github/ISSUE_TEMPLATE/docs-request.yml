@@ -1,0 +1,32 @@
+name: Documentation request
+description: Ask for new or updated documentation.
+labels: [docs, triage]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature or change
+      description: What needs to be documented?
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Audience
+      options: [Developers, Administrators, Both]
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Target release and date
+      placeholder: "2.5, January 30"
+  - type: input
+    id: smes
+    attributes:
+      label: Subject matter experts and reviewers
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to specs, tickets, designs, or test builds.

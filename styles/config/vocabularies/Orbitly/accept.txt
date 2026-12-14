@@ -1,0 +1,15 @@
+Orbitly
+Docusaurus
+Doxygen
+Redocly
+Spectral
+markdownlint
+Vale
+MQTT
+TLS
+SDK
+millidegrees
+allowlist
+Sandeep
+Kumar
+Debnath

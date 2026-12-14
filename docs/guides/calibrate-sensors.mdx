@@ -1,0 +1,72 @@
+---
+title: Calibrate sensors
+description: Run a two-point calibration to remove offset drift from a temperature sensor.
+tags: [sdk, calibration]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ApiStatus from '@site/src/components/ApiStatus';
+
+# Calibrate sensors {#calibrate}
+
+<ApiStatus status="beta" since="2.4" />
+
+Calibrate a temperature sensor to remove offset drift. You can calibrate with the Sensor SDK, Python, or the REST API.
+
+:::warning
+Calibrate only after the sensor reaches operating temperature. A cold sensor stores an offset that drifts by up to 2 percent.
+:::
+
+## Run a two-point calibration
+
+<Tabs groupId="lang">
+<TabItem value="c" label="C (SDK)">
+
+```c title="calibrate.c" {2}
+orb_status_t rc;
+rc = orb_sensor_calibrate(handle, 2000, 85000);
+if (rc == ORB_ERR_BUSY) {
+    /* Wait for the current read to finish, then retry. */
+}
+```
+
+</TabItem>
+<TabItem value="py" label="Python">
+
+```python title="calibrate.py"
+from orbitly import Sensor
+
+sensor = Sensor.open("OE-44821")
+sensor.calibrate(ref_low=2000, ref_high=85000)
+```
+
+</TabItem>
+<TabItem value="rest" label="REST">
+
+```bash
+curl -X POST "https://api.orbitly.example/v2/devices/dev_7Hq2/calibration" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"ref_low": 2000, "ref_high": 85000}'
+```
+
+</TabItem>
+</Tabs>
+
+:::note
+Reference values are in millidegrees Celsius. For example, 2000 means 2.000 °C.
+:::
+
+## Return codes
+
+| Return code | Meaning | What to do |
+| :--- | :--- | :--- |
+| `ORB_OK` | Calibration succeeded | Nothing |
+| `ORB_ERR_BUSY` | A read is in progress | Retry after the read completes |
+| `ORB_ERR_RANGE` | `ref_low` is not less than `ref_high` | Swap or correct the values |
+
+## Related topics
+
+- [Sensor SDK reference](../reference/sensor-sdk.md)
+- [Readings drift](../troubleshooting/readings-drift.md)

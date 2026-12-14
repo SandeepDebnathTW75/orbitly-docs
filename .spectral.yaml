@@ -1,0 +1,29 @@
+# Documentation rules for the OpenAPI spec. CI fails on any error.
+extends: ["spectral:oas"]
+rules:
+  operation-description: error
+  operation-tags: error
+  operation-operationId: error
+  info-contact: warn
+  orbitly-summary-sentence-case:
+    description: Operation summaries start with a capital letter and do not end with a period.
+    given: "$.paths[*][*].summary"
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[A-Z][^.]*$"
+  orbitly-request-example:
+    description: Every JSON request body has an example.
+    given: "$.paths[*][*].requestBody.content.application/json"
+    severity: error
+    then:
+      field: example
+      function: truthy
+  orbitly-parameter-description:
+    description: Every parameter has a description.
+    given: "$..parameters[*]"
+    severity: error
+    then:
+      field: description
+      function: truthy

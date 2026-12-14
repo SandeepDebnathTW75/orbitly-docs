@@ -1,0 +1,29 @@
+# Doxygen configuration for the Orbitly Sensor SDK reference.
+# Only the settings that differ from the defaults are listed.
+PROJECT_NAME           = "Orbitly Sensor SDK"
+PROJECT_NUMBER         = 2.4.0
+PROJECT_BRIEF          = "C reference for Orbitly Edge devices (portfolio sample)"
+OUTPUT_DIRECTORY       = static/sdk
+HTML_OUTPUT            = c
+INPUT                  = sdk/mainpage.md sdk/include
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.md
+USE_MDFILE_AS_MAINPAGE = sdk/mainpage.md
+EXAMPLE_PATH           = sdk/examples
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = NO
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+WARN_LOGFILE           = doxygen-warnings.log
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HTML_COLORSTYLE        = LIGHT
+HTML_COLORSTYLE_HUE    = 174
+HTML_COLORSTYLE_SAT    = 120
+SEARCHENGINE           = YES
+QUIET                  = YES
+HAVE_DOT               = NO

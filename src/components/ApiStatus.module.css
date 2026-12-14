@@ -1,0 +1,4 @@
+.badge { display: inline-flex; gap: 0.4rem; padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem; }
+.beta { background: #fff4e5; color: #8a4b00; }
+.ga { background: #e6f4f1; color: #0f766e; }
+.deprecated { background: #fdecea; color: #b4271f; }

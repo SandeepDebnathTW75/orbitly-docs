@@ -1,0 +1,50 @@
+---
+title: "Quick start: connect an edge gateway"
+description: Connect your first Orbitly Edge gateway and stream a sensor reading in about 10 minutes.
+sidebar_label: Connect an edge gateway
+tags: [gateway, quick-start]
+---
+
+import Prereqs from '../_partials/_prereqs.md';
+
+# Connect an edge gateway
+
+Connect your first gateway and stream a sensor reading in about 10 minutes.
+
+<Prereqs />
+
+## Step 1: Install the agent
+
+On the gateway, run the installer:
+
+```bash title="Gateway terminal"
+curl -sSL https://get.orbitly.example/install.sh | sudo sh
+```
+
+The installer prints the gateway serial number when it finishes. Keep it for the next step.
+
+## Step 2: Register the gateway
+
+1. In the Orbitly console, select **Fleet > Gateways > Register**.
+2. Enter the gateway serial number, and then select **Save**.
+
+The gateway status changes to **Online** within one minute.
+
+## Step 3: Check the first reading
+
+1. Select the gateway, and then select **Telemetry**.
+2. Confirm that a reading appears for each connected sensor.
+
+If the gateway stays **Offline**, see [Gateway is offline](../troubleshooting/gateway-offline.md).
+
+## Ports used by the gateway
+
+| Port | Protocol | Purpose |
+| :--- | :--- | :--- |
+| 8883 | MQTT over TLS | Telemetry |
+| 443 | HTTPS | Updates and configuration |
+
+## Next steps
+
+- [Calibrate sensors](calibrate-sensors.mdx)
+- [Register devices with the API](../reference/devices-api.md)

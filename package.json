@@ -1,0 +1,44 @@
+{
+  "name": "orbitly-docs",
+  "version": "2.4.0",
+  "private": true,
+  "description": "Sample docs-as-code portfolio project: developer docs for the fictitious Orbitly Edge platform",
+  "scripts": {
+    "start": "npm run build:api && docusaurus start",
+    "build": "npm run build:api && npm run build:sdk && docusaurus build",
+    "build:api": "REDOCLY_TELEMETRY=off redocly build-docs openapi/devices-v2.yaml --output static/api/devices/index.html",
+    "serve": "docusaurus serve",
+    "clear": "docusaurus clear",
+    "lint:md": "markdownlint-cli2 \"docs/**/*.{md,mdx}\" \"README.md\"",
+    "lint:api": "spectral lint openapi/devices-v2.yaml",
+    "build:sdk": "mkdir -p static/sdk && doxygen Doxyfile"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "^0.55.3",
+    "@mdx-js/react": "^3.1.0",
+    "clsx": "^2.1.1",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.92.0",
+    "@stoplight/spectral-cli": "^6.17.1",
+    "markdownlint-cli2": "^0.24.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version"
+    ]
+  }
+}

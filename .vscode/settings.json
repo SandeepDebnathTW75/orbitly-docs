@@ -1,0 +1,13 @@
+{
+  "editor.wordWrap": "on",
+  "editor.rulers": [100],
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.associations": { "*.mdx": "markdown" },
+  "[markdown]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  },
+  "vale.valeCLI.config": "${workspaceFolder}/.vale.ini",
+  "git.autofetch": true
+}

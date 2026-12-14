@@ -1,0 +1,10 @@
+# markdownlint rules for Orbitly docs
+default: true
+MD013: false          # line length: prose wraps in the editor
+MD033:                # inline HTML: allow MDX components and links
+  allowed_elements: [Prereqs, ApiStatus, Tabs, TabItem, a, br]
+MD041: false          # front matter supplies the page title
+MD025:
+  front_matter_title: ""
+MD024:
+  siblings_only: true

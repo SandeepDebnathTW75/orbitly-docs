@@ -1,0 +1,228 @@
+openapi: 3.1.0
+info:
+  title: Orbitly Devices API
+  version: 2.4.0
+  summary: Register devices, read telemetry, and run calibration jobs.
+  description: |
+    The Devices API manages sensors and gateways for the fictitious Orbitly Edge platform.
+
+    **Portfolio sample.** Orbitly Edge is a fictitious product. All names, data, and URLs are for illustration only.
+  contact:
+    name: Orbitly Docs sample
+    url: https://docs.orbitly.example
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.orbitly.example/v2
+    description: Production (fictitious)
+security:
+  - bearerAuth: []
+tags:
+  - name: Devices
+    description: Register, list, update, and delete devices.
+  - name: Calibration
+    description: Start and check sensor calibration jobs.
+paths:
+  /devices:
+    get:
+      operationId: listDevices
+      summary: List devices
+      description: Returns the devices registered to your organization, 50 per page. Requires the `devices:read` scope.
+      tags: [Devices]
+      parameters:
+        - name: gateway_id
+          in: query
+          description: Return only devices connected through this gateway.
+          schema: { type: string, format: uuid }
+        - name: cursor
+          in: query
+          description: Cursor from the `next_cursor` field of the previous page.
+          schema: { type: string }
+      responses:
+        '200':
+          description: A page of devices.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: '#/components/schemas/Device' }
+                  next_cursor:
+                    type: [string, 'null']
+                    description: Cursor for the next page, or null on the last page.
+              example:
+                devices:
+                  - id: dev_7Hq2
+                    serial: OE-44821
+                    gateway_id: 8f3c2a10-5b7e-4c1d-9a63-2f1e0c7d4b55
+                    status: online
+                    tags: { site: plant-3 }
+                next_cursor: null
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    post:
+      operationId: registerDevices
+      summary: Register devices
+      description: Registers one or more devices with a gateway and returns the created device records. Requires the `devices:write` scope.
+      tags: [Devices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example:
+              gateway_id: 8f3c2a10-5b7e-4c1d-9a63-2f1e0c7d4b55
+              devices:
+                - serial: OE-44821
+                  tags: { site: plant-3 }
+      responses:
+        '201':
+          description: The devices were registered.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: '#/components/schemas/Device' }
+              example:
+                devices:
+                  - id: dev_7Hq2
+                    serial: OE-44821
+                    gateway_id: 8f3c2a10-5b7e-4c1d-9a63-2f1e0c7d4b55
+                    status: pending
+                    tags: { site: plant-3 }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: A serial number in the request is already registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: serial_conflict, message: Serial OE-44821 is already registered. }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /devices/{id}/calibration:
+    post:
+      operationId: startCalibration
+      summary: Start a calibration job
+      description: Starts a two-point calibration on a temperature sensor. Reference values are in millidegrees Celsius. Requires the `devices:write` scope.
+      tags: [Calibration]
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ref_low, ref_high]
+              properties:
+                ref_low: { type: integer, description: Lower reference value, in millidegrees Celsius. }
+                ref_high: { type: integer, description: Upper reference value, in millidegrees Celsius. Must be greater than ref_low. }
+            example: { ref_low: 2000, ref_high: 85000 }
+      responses:
+        '202':
+          description: The calibration job started.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: string }
+                  status: { type: string, enum: [queued, running] }
+              example: { job_id: cal_91XzA, status: queued }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: No device has this ID.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: not_found, message: Device dev_000 was not found. }
+        '409':
+          description: The sensor is busy with a read. Retry after a few seconds.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: sensor_busy, message: A read is in progress. }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: An API token from **Settings > API tokens** in the console.
+  parameters:
+    DeviceId:
+      name: id
+      in: path
+      required: true
+      description: Device ID, for example `dev_7Hq2`.
+      schema: { type: string }
+  schemas:
+    Device:
+      type: object
+      required: [id, serial, gateway_id, status]
+      properties:
+        id: { type: string, description: Device ID. }
+        serial: { type: string, description: Serial number printed on the device label. }
+        gateway_id: { type: string, format: uuid, description: Gateway that the device connects through. }
+        status: { type: string, enum: [pending, online, offline], description: Connection status. }
+        tags:
+          type: object
+          additionalProperties: { type: string }
+          description: Key-value labels.
+    RegisterRequest:
+      type: object
+      required: [gateway_id, devices]
+      properties:
+        gateway_id: { type: string, format: uuid, description: Gateway that the devices connect through. }
+        devices:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: Devices to register. Maximum 100 per request.
+          items:
+            type: object
+            required: [serial]
+            properties:
+              serial: { type: string, description: Serial number printed on the device label. }
+              tags:
+                type: object
+                additionalProperties: { type: string }
+                description: 'Key-value labels, for example `site: plant-3`.'
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, description: Machine-readable error code. }
+        message: { type: string, description: Human-readable explanation. }
+  responses:
+    ValidationError:
+      description: The request body is not valid.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: validation_error, message: devices must contain between 1 and 100 items. }
+    Unauthorized:
+      description: The token is missing, expired, or lacks the required scope.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: unauthorized, message: The token lacks the devices:write scope. }
+    RateLimited:
+      description: Too many requests. Wait for the number of seconds in the `Retry-After` header.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema: { type: integer }
+        X-RateLimit-Remaining:
+          description: Requests left in the current one-minute window.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: rate_limited, message: Rate limit exceeded. Retry after 12 seconds. }

@@ -1,0 +1,10 @@
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: error
+ignorecase: true
+swap:
+  whitelist: allowlist
+  blacklist: blocklist
+  e-mail: email
+  log in to: sign in to
+  login to: sign in to

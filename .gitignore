@@ -1,0 +1,11 @@
+node_modules/
+build/
+.docusaurus/
+.cache-loader/
+# Generated during the build
+static/api/
+static/sdk/
+doxygen-warnings.log
+# Vale downloads style packages here
+styles/Microsoft/
+.DS_Store
